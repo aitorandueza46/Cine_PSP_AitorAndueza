@@ -2,14 +2,14 @@ package org.cuatrovientos.cine;
 
 import org.cuatrovientos.componentes.Aleatorio;
 
-// Mete clientes en la cola: cada minuto llegan entre 10 y 15 (se cambia en Configuracion)
+// Mete clientes en las colas: cada minuto llegan entre 10 y 15 (se cambia en Configuracion)
 public class HiloClientesLlegando implements Runnable {
-	// Un cliente llega a un cine y se pone en la cola
-	private final Cola cola;
+	// Un cliente llega a un cine donde hay o puede haber varias colas
+	private final Cola[] colas;
 	private final Cine cine;
 
-	public HiloClientesLlegando(Cola cola, Cine cine) {
-		this.cola = cola;
+	public HiloClientesLlegando(Cola[] colas, Cine cine) {
+		this.colas = colas;
 		this.cine = cine;
 	}
 
@@ -31,9 +31,17 @@ public class HiloClientesLlegando implements Runnable {
 		}
 	}
 
-	// Llega un cliente y se pone en la cola
+	// Se pone en la cola más corta. Si la cola más corta está llena se va, porque todas están ocupadas
 	private void llegaCliente() {
+		Cola masCorta = colas[0];
+		
+		for (int i = 1; i < colas.length; i++) {
+			if (colas[i].getClientes() < masCorta.getClientes()) {
+				masCorta = colas[i];
+			}
+		}
+		
 		cine.registrarCliente();
-		cola.anadirCliente();
+		masCorta.anadirCliente();
 	}
 }
